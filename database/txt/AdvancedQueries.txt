@@ -2,7 +2,7 @@
 
 SELECT FirstName, LastName, COUNT(RentalID) AS TotalRobots
 FROM Customer
-JOIN Rentals ON Customer.UserID = Rentals.CustomerID
+LEFT JOIN Rentals ON Customer.UserID = Rentals.CustomerID
 GROUP BY Customer.UserID;
 
 
@@ -29,7 +29,7 @@ WHERE TotalRobots > (
 
 SELECT RobotEquipmentID, COUNT(RentalID) AS TotalRentals
 FROM Rentals
-GROUP BY CustomerID
+GROUP BY RobotEquipmentID
 ORDER BY TotalRentals DESC;
 
 -- Query 13: List the driverless cars and the total number of miles driven, in descending order by number of robots each driverless car delivered. 
@@ -78,20 +78,10 @@ WHERE TotalRentals = MaxTotal;
 
 -- Query 15: List robot’s time it was rented out and number of rentals the robot had, in descending order by time it was rented out. 
 
-SELECT TotalDaysRobotRented.RobotEquipmentID, TotalDays, TotalRentals
-FROM (
-    Select RobotEquipmentID, SUM (DaysRented) AS TotalDays
-    FROM (
-        SELECT RentalID, RobotEquipmentID, (ReturnDate-CheckoutDate) AS DaysRented
-        FROM Rentals
-    ) AS RobotRental
-    GROUP BY RobotEquipmentID
-) AS TotalDaysRobotRented
-JOIN (
-    SELECT RobotEquipmentID, COUNT (RentalID) AS TotalRentals
-    FROM Rentals
-    GROUP BY RobotEquipmentID
-) AS NumberOfRentals ON TotalDaysRobotRented.RobotEquipmentID = NumberOfRentals.RobotEquipmentID
+SELECT RobotEquipmentID, SUM(julianday(ReturnDate) - julianday(CheckoutDate)) AS TotalDays,
+COUNT(RentalID) AS TotalRentals
+FROM Rentals
+GROUP BY RobotEquipmentID
 ORDER BY TotalDays DESC;
 
 
