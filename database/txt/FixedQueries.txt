@@ -46,7 +46,7 @@ HAVING COUNT(*) = (
         FROM Rentals 
         GROUP BY CustomerID 
     ) 
-) 
+); 
 
 
 -- Query 9: List the number of Robots and Vehicles that each Facility has. 
