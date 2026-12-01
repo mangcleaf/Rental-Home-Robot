@@ -277,5 +277,34 @@ public class CustomerManager {
         return customers;
 
     }
+
+    // helper method to check if the entered facilityID exists
+    public boolean facilityExists(int facilityId) {
+        String sql = "SELECT COUNT(*) FROM Facility WHERE FacilityID = ?";
+
+        PreparedStatement stmt = null;
+        ResultSet rSet = null;
+
+        try {
+            stmt = DatabaseConnection.conn.prepareStatement(sql);
+            stmt.setInt(1, facilityId);
+            rSet = stmt.executeQuery();
+
+            if (rSet.next()) {
+                // checks if the facilityID count is greater than 0
+                return rSet.getInt(1) > 0;
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        } finally {
+            try {
+                if (rSet != null) { rSet.close(); }
+                if (stmt != null) { stmt.close(); }
+            } catch (SQLException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+        return false;
+    }
     
 }

@@ -40,39 +40,49 @@ public class ReportsMenu {
                 stmt.setInt(1, parameter);
             }
 
-            try (ResultSet rs = stmt.executeQuery()) {
-
-                ResultSetMetaData metadata = rs.getMetaData();
-                int columns = metadata.getColumnCount();
-
-                // Print column headings
-                for (int i = 1; i <= columns; i++) {
-                    System.out.print(metadata.getColumnLabel(i));
-                    System.out.print(i == columns ? "\n" : " | ");
-                }
-
-                int rows = 0;
-
-                // Print records
-                while (rs.next()) {
-                    for (int i = 1; i <= columns; i++) {
-                        System.out.print(rs.getString(i));
-                        System.out.print(i == columns ? "\n" : " | ");
-                    }
-                    rows++;
-                }
-
-                if (rows == 0) {
-                    System.out.println("No matching records found.");
-                }
-
-                System.out.println("Rows returned: " + rows);
-            }
+            printResults(stmt);
 
         } catch (SQLException e) {
             System.out.println("Report failed: " + e.getMessage());
         }
     }
+
+
+    private void printResults(PreparedStatement stmt) throws SQLException {
+        try (ResultSet rs = stmt.executeQuery()) {
+
+            ResultSetMetaData metadata = rs.getMetaData();
+            int columns = metadata.getColumnCount();
+
+            // Print column headings
+            for (int i = 1; i <= columns; i++) {
+                System.out.print(metadata.getColumnLabel(i));
+                System.out.print(i == columns ? "\n" : " | ");
+            }
+
+            int rows = 0;
+
+            // Print records
+            while (rs.next()) {
+                for (int i = 1; i <= columns; i++) {
+                    System.out.print(rs.getString(i));
+                    System.out.print(i == columns ? "\n" : " | ");
+                }
+                rows++;
+            }
+
+            if (rows == 0) {
+                System.out.println("No matching records found.");
+            }
+
+            System.out.println("Rows returned: " + rows);
+        }
+    }
+
+
+
+
+
 
     // Report 1: Total rentals for a specified customer
     private void rentingCheckouts() {
@@ -167,21 +177,38 @@ public class ReportsMenu {
         runReport(sql, null);
     }
 
-    // Report 6: Robots released before a specified year
+    // Report 6: Robots by a manufacturer released before a specified year
     private void robotsByManufacturer() {
+
+        System.out.print("Enter manufacturer: ");
+        String manufacturer = scanner.nextLine().trim();
 
         int year = readInt("Released before year: ");
 
         String sql =
-            "SELECT DISTINCT EM.Manufacturer, " +
-            "R.Name AS RobotName, E.Model, E.Year " +
+            "SELECT R.Name AS RobotName, E.Model, E.Year " +
             "FROM Robot R " +
             "JOIN Equipment E ON R.EquipmentID = E.EquipmentID " +
             "JOIN EquipmentModel EM ON E.Model = EM.Model " +
             "WHERE E.Year < ? " +
+            "AND EM.Manufacturer = ? " + 
             "ORDER BY EM.Manufacturer, R.Name";
 
-        runReport(sql, year);
+        PreparedStatement stmt = null;
+        try {
+            stmt = DatabaseConnection.conn.prepareStatement(sql);
+            stmt.setInt(1, year);
+            stmt.setString(2, manufacturer);
+            printResults(stmt);
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        } finally {
+            try {
+                if (stmt != null) { stmt.close(); }
+            } catch (SQLException e) {
+                System.out.println(e.getMessage());
+            }
+        }
     }
 
     public void display() {

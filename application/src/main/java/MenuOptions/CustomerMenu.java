@@ -73,12 +73,18 @@ public class CustomerMenu {
         String email = scanner.nextLine();
 
         int facilityId = readInt("Please Enter Customer's Facility ID: ");
+        while (!customerManager.facilityExists(facilityId)) {
+            System.out.println("Facility " + facilityId + " does not exist. Try again.");
+            facilityId = readInt("Please enter the customer's facility ID: ");
+        }
 
         LocalDate startDate = LocalDate.now();
 
         double facilityDistance = readDouble("Please enter customer's distance to the nearest facility: ");
 
         Customer customer = customerManager.addCustomer(fName, lName, address, phone, email, startDate, facilityId, facilityDistance);
+
+
 
         System.out.println("");
         System.out.println("Customer Added!!!");
