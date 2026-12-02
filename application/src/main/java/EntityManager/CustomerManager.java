@@ -1,7 +1,6 @@
 package EntityManager;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.time.LocalDate;
 import Entity.Customer;
@@ -9,8 +8,6 @@ import java.sql.*;
 import DataAccess.DatabaseConnection;
 
 public class CustomerManager {
-    private final ArrayList<Customer> customers = new ArrayList<>();
-
 
     public Customer addCustomer(String fName, String lName, String address, String phone, String email, LocalDate startDate, int facilityId, double facilityDistance) {
         
@@ -107,9 +104,6 @@ public class CustomerManager {
                 break;
             case 2:
                 sql = "UPDATE Customer SET LastName = ? WHERE UserID = ?";
-                break;
-            case 3:
-                sql = "UPDATE Customer SET Address = ? WHERE UserID = ?";
                 break;
             case 4:
                 sql = "UPDATE Customer SET Phone = ? WHERE UserID = ?";
@@ -305,6 +299,69 @@ public class CustomerManager {
             }
         }
         return false;
+    }
+
+    /* Helper method to fix the customer's address error regarding the 
+       FK in Customer FacilityDistance. This error was pointed out as feedback
+       after the checkpoint 4 submission.
+    */
+    public boolean updateCustomerAddress(int id, String newAddress, double distance) {
+        Customer customer = getCustomerById(id);
+
+        if (customer == null) {
+            return false;
+        }
+
+        int facilityId = customer.getFacilityId();
+
+        String cfdSQL = "SELECT COUNT(*) FROM CustomerFacilityDistance WHERE Address = ? AND FacilityID = ?";
+        String cfdInsertSQL = "INSERT INTO CustomerFacilityDistance VALUES (?, ?, ?)";
+        String updateSQL = "UPDATE Customer SET Address = ? WHERE UserID = ?";
+
+        PreparedStatement cfdStmt = null;
+        PreparedStatement cfdInsertStmt = null;
+        PreparedStatement updateStmt = null;
+        ResultSet rSet = null;
+
+        try {
+            cfdStmt = DatabaseConnection.conn.prepareStatement(cfdSQL);
+            cfdStmt.setString(1, newAddress);
+            cfdStmt.setInt(2, facilityId);
+            rSet = cfdStmt.executeQuery();
+
+            if (rSet.next()) {
+                int cfdExists = rSet.getInt(1);
+
+                if (cfdExists == 0) {
+                    cfdInsertStmt = DatabaseConnection.conn.prepareStatement(cfdInsertSQL);
+                    cfdInsertStmt.setString(1, newAddress);
+                    cfdInsertStmt.setInt(2, facilityId);
+                    cfdInsertStmt.setDouble(3, distance);
+                    cfdInsertStmt.executeUpdate();
+                }
+            }
+            
+            updateStmt = DatabaseConnection.conn.prepareStatement(updateSQL);
+            updateStmt.setString(1, newAddress);
+            updateStmt.setInt(2, id);
+            updateStmt.executeUpdate();
+
+            return true;
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        } finally {
+            try {
+                if (rSet != null) { rSet.close(); }
+                if (cfdStmt != null) { cfdStmt.close(); }
+                if (cfdInsertStmt != null) { cfdInsertStmt.close(); }
+                if (updateStmt != null) { updateStmt.close(); }
+            } catch (SQLException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+
+        return false;
+
     }
     
 }

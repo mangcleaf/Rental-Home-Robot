@@ -87,8 +87,13 @@ public class CustomerMenu {
 
 
         System.out.println("");
-        System.out.println("Customer Added!!!");
-        System.out.println("User ID: " + customer.getUserId());
+        
+        if (customer != null) {
+            System.out.println("Customer Added!");
+            System.out.println("User ID: " + customer.getUserId());
+        } else {
+            System.out.println("Error adding customer.");
+        }
 
         pause();
     }
@@ -110,6 +115,7 @@ public class CustomerMenu {
         }
 
         while (true) {
+            customer = customerManager.getCustomerById(id);
             clearConsole();
 
             System.out.println("Edit Customer");
@@ -130,8 +136,21 @@ public class CustomerMenu {
             switch (choice) {
                 case 0:
                     return;
+
+                case 3:
+                    System.out.print("Enter new address: ");
+                    String newAddress = scanner.nextLine();
+                    
+                    double distance = readDouble("Enter customer's distance to the nearest facility: ");
+
+                    if (customerManager.updateCustomerAddress(id, newAddress, distance)) {
+                        System.out.println("Customer Updated!");
+                    } else {
+                        System.out.println("Error updating customer.");
+                    }
+                    break;
             
-                case 1, 2, 3, 4, 5:
+                case 1, 2, 4, 5:
                     System.out.print("Enter new value: ");
                     String newValue = scanner.nextLine();
             
