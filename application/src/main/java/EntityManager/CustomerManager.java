@@ -12,8 +12,34 @@ public class CustomerManager {
     private final ArrayList<Customer> customers = new ArrayList<>();
 
 
+    public boolean facilityExists(int facilityId) {
+        String sql = "SELECT 1 FROM Facility WHERE FacilityID = ?";
+
+        try (PreparedStatement stmt =
+                DatabaseConnection.conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, facilityId);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next();
+            }
+
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+            return false;
+        }
+    }
+
     public Customer addCustomer(String fName, String lName, String address, String phone, String email, LocalDate startDate, int facilityId, double facilityDistance) {
-        
+        if (!facilityExists(facilityId)) {
+            System.out.println("Invalid Facility ID. Facility does not exist.");
+            return null;
+        }
+
+        if (!Double.isFinite(facilityDistance) || facilityDistance < 0) {
+            System.out.println("Invalid facility distance.");
+            return null;
+        }
 
         String idSQL = "SELECT MAX(UserID) FROM Customer";
         String customerSQL = "INSERT INTO Customer VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
@@ -93,6 +119,71 @@ public class CustomerManager {
         return null;
     }
 
+    public boolean editCustomerAddress(
+            int id, String newAddress, double facilityDistance) {
+
+        Customer customer = getCustomerById(id);
+
+        if (customer == null || newAddress.isBlank()
+                || !Double.isFinite(facilityDistance)
+                || facilityDistance < 0) {
+            return false;
+        }
+
+        Connection conn = DatabaseConnection.conn;
+
+        String insertSQL =
+            "INSERT INTO CustomerFacilityDistance " +
+            "(Address, FacilityID, FacilityDistance) " +
+            "VALUES (?, ?, ?) " +
+            "ON CONFLICT(Address, FacilityID) DO NOTHING";
+
+        String updateSQL =
+            "UPDATE Customer SET Address = ? WHERE UserID = ?";
+
+        try {
+            conn.setAutoCommit(false);
+
+            try (PreparedStatement insertStmt =
+                    conn.prepareStatement(insertSQL);
+                PreparedStatement updateStmt =
+                    conn.prepareStatement(updateSQL)) {
+
+                insertStmt.setString(1, newAddress);
+                insertStmt.setInt(2, customer.getFacilityId());
+                insertStmt.setDouble(3, facilityDistance);
+                insertStmt.executeUpdate();
+
+                updateStmt.setString(1, newAddress);
+                updateStmt.setInt(2, id);
+
+                if (updateStmt.executeUpdate() != 1) {
+                    throw new SQLException("Customer update failed.");
+                }
+
+                conn.commit();
+                return true;
+            }
+
+        } catch (SQLException e) {
+            try {
+                conn.rollback();
+            } catch (SQLException rollbackError) {
+                System.out.println(rollbackError.getMessage());
+            }
+
+            System.out.println(e.getMessage());
+            return false;
+
+        } finally {
+            try {
+                conn.setAutoCommit(true);
+            } catch (SQLException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+
     public boolean editCustomer(int id, int choice, String newValue) {
         Customer customer = getCustomerById(id);
     
@@ -109,8 +200,7 @@ public class CustomerManager {
                 sql = "UPDATE Customer SET LastName = ? WHERE UserID = ?";
                 break;
             case 3:
-                sql = "UPDATE Customer SET Address = ? WHERE UserID = ?";
-                break;
+                return false;
             case 4:
                 sql = "UPDATE Customer SET Phone = ? WHERE UserID = ?";
                 break;

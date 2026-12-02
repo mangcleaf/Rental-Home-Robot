@@ -1,3 +1,9 @@
 {
-    "java.configuration.updateBuildConfiguration": "automatic"
+    "java.project.sourcePaths": [
+        "application/src/main/java"
+    ],
+    "java.project.outputPath": "application/out",
+    "java.project.referencedLibraries": [
+        "application/lib/**/*.jar"
+    ]
 }

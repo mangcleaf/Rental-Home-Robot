@@ -74,15 +74,28 @@ public class CustomerMenu {
 
         int facilityId = readInt("Please Enter Customer's Facility ID: ");
 
+        while (!customerManager.facilityExists(facilityId)) {
+            System.out.println("Invalid Facility ID. Please enter an existing Facility ID.");
+            facilityId = readInt("Please Enter Customer's Facility ID: ");
+        }
+
         LocalDate startDate = LocalDate.now();
 
         double facilityDistance = readDouble("Please enter customer's distance to the nearest facility: ");
 
-        Customer customer = customerManager.addCustomer(fName, lName, address, phone, email, startDate, facilityId, facilityDistance);
+        Customer customer = customerManager.addCustomer(
+            fName, lName, address, phone, email,
+            startDate, facilityId, facilityDistance
+        );
 
         System.out.println("");
-        System.out.println("Customer Added!!!");
-        System.out.println("User ID: " + customer.getUserId());
+
+        if (customer != null) {
+            System.out.println("Customer Added!!!");
+            System.out.println("User ID: " + customer.getUserId());
+        } else {
+            System.out.println("Error Adding Customer!!!");
+        }
 
         pause();
     }
@@ -125,19 +138,45 @@ public class CustomerMenu {
                 case 0:
                     return;
             
-                case 1, 2, 3, 4, 5:
+                case 3: {
+                    System.out.print("Enter new address: ");
+                    String newAddress = scanner.nextLine().trim();
+
+                    double newDistance = readDouble(
+                        "Enter distance from new address to current facility: "
+                    );
+
+                    boolean updated = customerManager.editCustomerAddress(
+                        id, newAddress, newDistance
+                    );
+
+                    if (updated) {
+                        System.out.println("Customer Address Updated!!!");
+                        customer = customerManager.getCustomerById(id);
+                    } else {
+                        System.out.println("Error Updating Customer Address!!!");
+                    }
+
+                    break;
+                }
+
+                case 1, 2, 4, 5: {
                     System.out.print("Enter new value: ");
                     String newValue = scanner.nextLine();
-            
+
                     boolean updated = customerManager.editCustomer(
-                        id, choice, newValue);
-            
+                        id, choice, newValue
+                    );
+
                     if (updated) {
                         System.out.println("Customer Updated!!!");
+                        customer = customerManager.getCustomerById(id);
                     } else {
                         System.out.println("Error Updating Customer!!!");
                     }
+
                     break;
+                }
             
                 default:
                     System.out.println("Invalid Choice!!!");

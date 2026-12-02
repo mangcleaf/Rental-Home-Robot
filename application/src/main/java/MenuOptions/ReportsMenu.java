@@ -25,7 +25,7 @@ public class ReportsMenu {
     }
 
     // Execute a report and print its results.
-    private void runReport(String sql, Integer parameter) {
+    private void runReport(String sql, Object... parameters) {
 
         Connection conn = DatabaseConnection.conn;
 
@@ -36,8 +36,8 @@ public class ReportsMenu {
 
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
 
-            if (parameter != null) {
-                stmt.setInt(1, parameter);
+            for (int i = 0; i < parameters.length; i++) {
+                stmt.setObject(i + 1, parameters[i]);
             }
 
             try (ResultSet rs = stmt.executeQuery()) {
@@ -107,7 +107,7 @@ public class ReportsMenu {
             "GROUP BY B.EquipmentID, B.Name " +
             "ORDER BY TotalDays DESC, TotalRentals DESC";
 
-        runReport(sql, null);
+        runReport(sql);
     }
 
     // Report 3: Manufacturer with most rented units
@@ -125,7 +125,7 @@ public class ReportsMenu {
             "ORDER BY RentedUnits DESC, TotalRentals DESC " +
             "LIMIT 1";
 
-        runReport(sql, null);
+        runReport(sql);
     }
 
     // Report 4: Driverless cars ranked by deliveries and distance
@@ -147,7 +147,7 @@ public class ReportsMenu {
             "GROUP BY D.EquipmentID, D.LicensePlate " +
             "ORDER BY TotalMiles DESC, TotalDeliveries DESC";
 
-        runReport(sql, null);
+        runReport(sql);
     }
 
     // Report 5: Customer(s) with most robot rentals
@@ -164,11 +164,20 @@ public class ReportsMenu {
             "SELECT COUNT(*) AS cnt " +
             "FROM Rentals GROUP BY CustomerID))";
 
-        runReport(sql, null);
+        runReport(sql);
     }
 
     // Report 6: Robots released before a specified year
+    // Report 6: Robots by manufacturer released before a specified year
     private void robotsByManufacturer() {
+
+        System.out.print("Enter manufacturer: ");
+        String manufacturer = scanner.nextLine().trim();
+
+        if (manufacturer.isEmpty()) {
+            System.out.println("Manufacturer cannot be empty.");
+            return;
+        }
 
         int year = readInt("Released before year: ");
 
@@ -178,10 +187,11 @@ public class ReportsMenu {
             "FROM Robot R " +
             "JOIN Equipment E ON R.EquipmentID = E.EquipmentID " +
             "JOIN EquipmentModel EM ON E.Model = EM.Model " +
-            "WHERE E.Year < ? " +
-            "ORDER BY EM.Manufacturer, R.Name";
+            "WHERE EM.Manufacturer = ? COLLATE NOCASE " +
+            "AND E.Year < ? " +
+            "ORDER BY R.Name";
 
-        runReport(sql, year);
+        runReport(sql, manufacturer, year);
     }
 
     public void display() {

@@ -12,6 +12,7 @@
 
 # Package Files #
 *.jar
+!application/lib/*.jar
 *.war
 *.nar
 *.ear
@@ -25,3 +26,8 @@ replay_pid*
 
 # Maven build output
 target/.DS_Store
+
+.DS_Store
+application/out/
+application/target/
+application/classpath.txt
