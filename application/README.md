@@ -4,87 +4,61 @@
 
 This project is a Java command-line application for managing a robot rental system. It uses SQLite for database storage and JDBC for database connectivity.
 
-The application includes customer management, robot management, rental operations, and six SQL reports.
-
 ## Requirements
 
-Before running the application, make sure you have the following installed:
-
 - Java JDK 17 or newer
-- Apache Maven
 - Visual Studio Code
-- Extension Pack for Java (recommended VS Code extension)
+- Extension Pack for Java
+- SQLite JDBC driver included in the `lib` directory
 
-## How to Run in Visual Studio Code
+Maven is not required.
 
-### 1. Download and Open the Project
+## Running the Application in Visual Studio Code
 
-1. Download the project ZIP from GitHub and extract it.
-2. Open Visual Studio Code.
-3. Select **File → Open Folder**.
-4. Select the extracted `Rental-Home-Robot` folder.
-5. Open a terminal in VS Code using **Terminal → New Terminal**.
+1. Download and extract the project ZIP.
+2. Open the root `Rental-Home-Robot` folder in Visual Studio Code.
+3. Open the Run and Debug panel.
+4. Select `Run Rental Home Robot`.
+5. Start the application.
 
-### 2. Verify Java and Maven
+## Running from the Terminal
 
-Run the following commands to confirm Java and Maven are installed:
-
-```bash
-java -version
-mvn -version
-```
-
-### 3. Navigate to the Application Folder
-
-From the project's root directory, run:
+From the root directory, navigate to the application folder:
 
 ```bash
 cd application
 ```
 
-### 4. Compile the Application
+### macOS or Linux
 
-Run:
-
-```bash
-mvn clean compile
-```
-
-Maven will download the necessary dependencies, including the SQLite JDBC driver, and compile the Java source files.
-
-A successful compilation should display `BUILD SUCCESS`.
-
-### 5. Run the Application
-
-For macOS or Linux:
+Compile the application:
 
 ```bash
-mvn dependency:build-classpath -Dmdep.outputFile=classpath.txt
-java -cp "target/classes:$(cat classpath.txt)" App
+mkdir -p out
+javac --release 17 -cp "lib/*" -d out $(find src/main/java -name "*.java")
 ```
 
-For Windows PowerShell:
+Run the application:
+
+```bash
+java -cp "out:lib/*" App
+```
+
+### Windows PowerShell
+
+Compile the application:
 
 ```powershell
-mvn dependency:build-classpath "-Dmdep.outputFile=classpath.txt"
-$classpath = Get-Content classpath.txt
-java -cp "target/classes;$classpath" App
+New-Item -ItemType Directory -Force out
+$sources = Get-ChildItem src/main/java -Recurse -Filter *.java | ForEach-Object { $_.FullName }
+javac --release 17 -cp "lib/*" -d out $sources
 ```
 
-The application will launch in the terminal and display the main menu.
+Run the application:
 
-## Application Features
-
-The main menu includes:
-
-1. Manage Customer
-2. Manage Robot
-3. Manage Driverless Car
-4. Manage Rental
-5. Useful Reports
-0. Exit
-
-Follow the prompts in the terminal to navigate through the application.
+```powershell
+java -cp "out;lib/*" App
+```
 
 ## Database Information
 
@@ -92,12 +66,17 @@ The application uses the SQLite database located at:
 
 `database/Rental-Home-Robot-CH4.db`
 
-The database is included in the project, so users do not need to create it manually.
+The database is included with the project and does not need to be created manually.
 
-**Important:** Run the application from inside the `application` directory because the database connection uses a relative file path.
+When running from the terminal, the application must be executed from inside the `application` directory because the database connection uses a relative file path.
+
+## Security and Input Validation
+
+The application uses prepared statements to prevent SQL injection, validates user inputs, and enables SQLite foreign key constraints. Transactions are used when multiple related database operations must be completed together.
 
 ## Troubleshooting
 
-- **Database connection error:** Confirm that the database file exists in the `database` folder and that the application is running from the `application` directory.
-- **Compilation error:** Verify that Java and Maven are installed correctly.
-- **Invalid input:** Follow the requested input formats, including valid existing model names and facility IDs when adding robots.
+- Verify that Java 17 or newer is installed.
+- Verify that the required JDBC JAR is present in the `application/lib` directory.
+- Confirm that the database file exists in the `database` directory.
+- Ensure the application is being executed from the correct working directory.
