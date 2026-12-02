@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-This project is a Java command-line application for managing a robot rental system. It uses SQLite for database storage and JDBC for database connectivity.
+This is a project for managing a robot rental system. It uses SQLite for database storage and JDBC for database connectivity.
 
 ## Requirements
 
@@ -11,7 +11,6 @@ This project is a Java command-line application for managing a robot rental syst
 - Extension Pack for Java
 - SQLite JDBC driver included in the `lib` directory
 
-Maven is not required.
 
 ## Running the Application in Visual Studio Code
 
