@@ -8,6 +8,12 @@ public class App
     public static void main( String[] args )
     {
         DatabaseConnection.conn = DatabaseConnection.initializeDB();
+
+        if (DatabaseConnection.conn == null) {
+            System.out.println("Unable to start application.");
+            return;
+        }
+        
         Scanner scanner = new Scanner(System.in);
                 
         CustomerManager customerManager = new CustomerManager();

@@ -1,12 +1,14 @@
 package MenuOptions;
-
+import EntityManager.RentalManager;
 import java.util.Scanner;
 
 public class RentalMenu {
     private Scanner scanner;
+    private RentalManager rentalManager;
 
-    public RentalMenu(Scanner scanner){
+    public RentalMenu(Scanner scanner) {
         this.scanner = scanner;
+        this.rentalManager = new RentalManager();
     }
 
     private void clearConsole(){
@@ -33,6 +35,18 @@ public class RentalMenu {
         }
     }
 
+    private double readDouble(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+
+            try {
+                return Double.parseDouble(scanner.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid number. Try again.");
+            }
+        }
+    }
+
 
     private void rentRobot() {
         clearConsole();
@@ -40,8 +54,8 @@ public class RentalMenu {
         System.out.println("Rent Robot");
         System.out.println("");
 
-        Integer customerID = readInt("Please enter Customer ID: ");
-        Integer robotID = readInt("Please enter Robot Equipment ID: ");
+        int customerID = readInt("Please enter Customer ID: ");
+        int robotID = readInt("Please enter Robot Equipment ID: ");
 
         System.out.print("Please enter Checkout Date (YYYY-MM-DD): ");
         String checkoutDate = scanner.nextLine();
@@ -49,12 +63,18 @@ public class RentalMenu {
         System.out.print("Please enter Due Date (YYYY-MM-DD): ");
         String dueDate = scanner.nextLine();
 
-        System.out.println("");
-        System.out.println("Rental information entered successfully!");
-        System.out.println("Customer ID: " + customerID);
-        System.out.println("Robot ID: " + robotID);
-        System.out.println("Checkout Date: " + checkoutDate);
-        System.out.println("Due Date: " + dueDate);
+        double rentalFees = readDouble("Please enter Rental Fees: ");
+
+        int rentalID = rentalManager.rentRobot(
+                customerID, robotID, checkoutDate,
+                dueDate, rentalFees);
+
+        if (rentalID != -1) {
+            System.out.println("Robot rented successfully!");
+            System.out.println("Rental ID: " + rentalID);
+        } else {
+            System.out.println("Rental unsuccessful.");
+        }
     }
 
     private void returnEquipment() {
@@ -63,17 +83,19 @@ public class RentalMenu {
         System.out.println("Return Equipment");
         System.out.println("");
 
-        Integer customerID = readInt("Please enter Customer ID: ");
-        Integer rentalID = readInt("Please enter Rental ID: ");
+        int rentalID = readInt("Please enter Rental ID: ");
 
         System.out.print("Please enter Return Date (YYYY-MM-DD): ");
         String returnDate = scanner.nextLine();
 
-        System.out.println("");
-        System.out.println("Return information entered successfully!");
-        System.out.println("Customer ID: " + customerID);
-        System.out.println("Rental ID: " + rentalID);
-        System.out.println("Return Date: " + returnDate);
+        boolean success = rentalManager.returnEquipment(
+                rentalID, returnDate);
+
+        if (success) {
+            System.out.println("Equipment returned successfully!");
+        } else {
+            System.out.println("Equipment return unsuccessful.");
+        }
     }
 
     private void scheduleDelivery() {
@@ -82,56 +104,49 @@ public class RentalMenu {
         System.out.println("Schedule Robot Delivery");
         System.out.println("");
 
-        Integer customerID = readInt("Please enter Customer ID: ");
-        Integer rentalID = readInt("Please enter Rental ID: ");
-        Integer carID = readInt("Please enter Driverless Car Equipment ID: ");
+        int customerID = readInt("Please enter Customer ID: ");
+        int rentalID = readInt("Please enter Rental ID: ");
+        int carID = readInt(
+                "Please enter Driverless Car Equipment ID: ");
 
         System.out.print("Please enter Delivery Date (YYYY-MM-DD): ");
         String deliveryDate = scanner.nextLine();
 
-        System.out.print("Please enter Delivery Time (HH:MM): ");
-        String deliveryTime = scanner.nextLine();
+        int deliveryID = rentalManager.scheduleDelivery(
+                customerID, rentalID, carID, deliveryDate);
 
-        System.out.println("");
-        System.out.println("Delivery information entered successfully!");
-        System.out.println("Customer ID: " + customerID);
-        System.out.println("Rental ID: " + rentalID);
-        System.out.println("Car Equipment ID: " + carID);
-        System.out.println("Delivery Date: " + deliveryDate);
-        System.out.println("Delivery Time: " + deliveryTime);
+        if (deliveryID != -1) {
+            System.out.println("Delivery scheduled successfully!");
+            System.out.println("Delivery ID: " + deliveryID);
+        } else {
+            System.out.println("Delivery scheduling unsuccessful.");
+        }
     }
 
 
-    private void schedulePickup(){
+    private void schedulePickup() {
         clearConsole();
 
         System.out.println("Schedule Robot Pickup");
         System.out.println("");
 
-        Integer id = readInt("Please enter Customer ID: ");
+        int customerID = readInt("Please enter Customer ID: ");
+        int rentalID = readInt("Please enter Rental ID: ");
+        int carID = readInt(
+                "Please enter Driverless Car Equipment ID: ");
 
-        System.out.println("");
-        System.out.println("Active Rentals: ");
-        System.out.println("...");
-        System.out.println("");
-
-        Integer selectedRental = readInt("Please enter Rental ID: ");
-
-        System.out.println("");
-        System.out.println("Available Driverless Cars: ");
-        System.out.println("...");
-        System.out.println("");
-
-        Integer selectedCar = readInt("Please enter Car Equipment ID: ");
-
-        System.out.println("");
-        System.out.print("Please enter Pickup Date: ");
+        System.out.print("Please enter Pickup Date (YYYY-MM-DD): ");
         String pickupDate = scanner.nextLine();
-        System.out.print("Please enter Pickup Time: ");
-        String pickupTime = scanner.nextLine();
-        System.out.println("");
 
-        System.out.println("Pickup Scheduled Successfully!!!");
+        int pickupID = rentalManager.schedulePickup(
+                customerID, rentalID, carID, pickupDate);
+
+        if (pickupID != -1) {
+            System.out.println("Pickup scheduled successfully!");
+            System.out.println("Pickup ID: " + pickupID);
+        } else {
+            System.out.println("Pickup scheduling unsuccessful.");
+        }
     }
 
     private void printMenu(){

@@ -8,17 +8,22 @@ public class DatabaseConnection {
 
     
     public static Connection initializeDB() {
-        Connection conn = null;
-
         try {
+            Class.forName("org.sqlite.JDBC");
+
             conn = DriverManager.getConnection(DB_URL);
-            try (Statement stmt = conn.createStatement()){
+
+            try (Statement stmt = conn.createStatement()) {
                 stmt.execute("PRAGMA foreign_keys = ON");
             }
-            } catch (SQLException e) {
-                System.out.println(e.getMessage());
-                System.out.println("There was a problem connecting to the database.");
+
+            System.out.println("Database connected successfully!");
+
+        } catch (ClassNotFoundException | SQLException e) {
+            System.out.println("Database connection failed.");
+            e.printStackTrace();
         }
+
         return conn;
     }
 
