@@ -20,6 +20,8 @@ This is a project for managing a robot rental system. It uses SQLite for databas
 4. Select `Run Rental Home Robot`.
 5. Start the application.
 
+Use the Run and Debug panel in the left sidebar instead of the main "Run" button. The launch configuration sets the working directory to `application`, which the database path depends on.
+
 ## Running from the Terminal
 
 From the root directory, navigate to the application folder:
@@ -79,3 +81,4 @@ The application uses prepared statements to prevent SQL injection, validates use
 - Verify that the required JDBC JAR is present in the `application/lib` directory.
 - Confirm that the database file exists in the `database` directory.
 - Ensure the application is being executed from the correct working directory.
+- On newer Macs, sqlite-jdbc-3.32.3.2.jar may not be supported. If not, use a newer version (e.g. 3.54.1.0) in the `application/lib` directory

@@ -1,7 +1,6 @@
 package EntityManager;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.time.LocalDate;
 import Entity.Customer;
@@ -9,7 +8,6 @@ import java.sql.*;
 import DataAccess.DatabaseConnection;
 
 public class CustomerManager {
-    private final ArrayList<Customer> customers = new ArrayList<>();
 
 
     public boolean facilityExists(int facilityId) {
