@@ -6,7 +6,7 @@ Business justification: Allow for comparison between the models of robots, based
 
 Relational algebra:
 
-R1 <- (((EquipmentModel NATURAL JOIN Equipment) NATURAL JOIN Robot) JOIN{Robot.EquipmentID=Rental.RobotEquipmentID} Rentals)
+R1 <- (((EquipmentModel NATURAL JOIN Equipment) NATURAL JOIN Robot) JOIN{Robot.EquipmentID=Rentals.RobotEquipmentID} Rentals)
 
 R2(Model, TotalRentals) <- Model COUNT(RentalID) R1
 
@@ -38,13 +38,13 @@ Business justification: Shows who are the companies most lucrative customers.
 
 Relational algebra:
 
-R1 <- Customer JOIN{Customer.UserID=Rental.CustomerID} Rentals
+R1 <- Customer JOIN{Customer.UserID=Rentals.CustomerID} Rentals
 
-R2(UserId, FirstName, LastName, TotalRentals) <- UserId, FirstName, LastName COUNT(RentalID) R1
+R2(UserID, FirstName, LastName, RentalCount) <- UserID, FirstName, LastName COUNT(RentalID) R1
 
-R3(UserID, TotalFees) <- UserID SUM(RentalFees) R1
+R3(UserID, TotalRentalFees) <- UserID SUM(RentalFees) R1
 
-R4(UserID, AverageFee) <- UserID AVG(RentalFees) R1
+R4(UserID, AverageRentalFee) <- UserID AVG(RentalFees) R1
 
 Result <- PROJECT(UserID, FirstName, LastName, RentalCount, TotalRentalFees, AverageRentalFee) ((R2 NATURAL JOIN R3) NATURAL JOIN R4)
 
