@@ -46,7 +46,7 @@ R3(UserID, TotalFees) <- UserID SUM(RentalFees) R1
 
 R4(UserID, AverageFee) <- UserID AVG(RentalFees) R1
 
-Result <- ((R2 NATURAL JOIN R3) NATURAL JOIN R4) JOIN
+Result <- PROJECT(UserID, FirstName, LastName, RentalCount, TotalRentalFees, AverageRentalFee) ((R2 NATURAL JOIN R3) NATURAL JOIN R4)
 
 SQL:
 
